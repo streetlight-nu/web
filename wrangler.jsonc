@@ -12,10 +12,10 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
-  // While the site moves from GitHub Pages (ADR 0005) the Worker is reachable on workers.dev. Set this to false
-  // when www.streetlight.nu works. The preview addresses for pull requests stay on.
+  // FLYTT: While the site moves from GitHub Pages (ADR 0005) the Worker is reachable on workers.dev. The move script
+  // FLYTT: (scripts/flytta-till-cloudflare.sh) sets this to false and attaches the custom domain below when it is done.
   "workers_dev": true,
-  "preview_urls": true
-  // The custom domain is attached in the move, after the zone is on Cloudflare:
+  "preview_urls": true,
+  // FLYTT: "routes" is attached in the move, after the zone is on Cloudflare.
   // "routes": [{ "pattern": "www.streetlight.nu", "custom_domain": true }]
 }

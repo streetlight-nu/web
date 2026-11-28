@@ -20,12 +20,16 @@ const emptyOutDir = "dist-tom";
 const offPort = Number(process.env.E2E_PORT_AV ?? port + 3);
 process.env.E2E_AV_URL = `http://localhost:${offPort}${base}`;
 const offOutDir = "dist-av";
+// The Worker in front of the site (src/worker, ADR 0006), run by wrangler over the ordinary build in dist/
+// (E2E_WORKER_URL, port E2E_PORT_WORKER, by default four after E2E_PORT).
+const workerPort = Number(process.env.E2E_PORT_WORKER ?? port + 4);
+process.env.E2E_WORKER_URL = `http://localhost:${workerPort}/`;
 
 // Every test starts as a visitor who has already declined in the Kakrutan (ADR 0004), so that the bar at the bottom does
 // not cover what the tests click. tests/e2e/matning.spec.ts starts from nothing instead.
 const harAvvisat = {
   cookies: [],
-  origins: [port, filledPort, emptyPort, offPort].map((p) => ({
+  origins: [port, filledPort, emptyPort, offPort, workerPort].map((p) => ({
     origin: `http://localhost:${p}`,
     localStorage: [{ name: "kakval", value: "avvisat" }],
   })),
@@ -94,6 +98,12 @@ export default defineConfig({
       url: process.env.E2E_AV_URL,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
+    },
+    {
+      command: `npx wrangler dev --port ${workerPort} --ip 127.0.0.1`,
+      url: process.env.E2E_WORKER_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
     },
   ],
 });

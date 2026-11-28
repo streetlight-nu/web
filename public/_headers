@@ -1,0 +1,6 @@
+/*
+  X-Content-Type-Options: nosniff
+
+# Astro gives these files a hash in the name, so a changed file gets a new address.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

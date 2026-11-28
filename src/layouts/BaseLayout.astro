@@ -5,6 +5,7 @@ import SiteFooter from "@/components/SiteFooter.astro";
 import JulpaketSkript from "@/components/JulpaketSkript.astro";
 import Kakruta from "@/components/Kakruta.astro";
 import { href } from "@/lib/utils";
+import { arProduktion } from "@/lib/funktioner";
 
 /** The image a shared link shows (og:image). Without one, the site's standard image is used. */
 export interface Delningsbild {
@@ -42,6 +43,8 @@ const bild: Delningsbild = delningsbild ?? {
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {/* Only the build on master is the real site. Preview builds of pull requests are not to be found in a search. */}
+    {!arProduktion() && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href={href("/favicon.svg")} />
     <meta name="theme-color" content="#0E4A38" />
     <meta property="og:type" content={ogType} />

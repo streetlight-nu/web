@@ -1,0 +1,21 @@
+{
+  // The site is a static Astro build (dist/) served by Workers Static Assets. The Worker in src/worker only runs
+  // first for /api/*; every other request goes straight to the assets (ADR 0006).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "streetlight-web",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // A missing page answers 404 (with dist/404.html when the site has one).
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // FLYTT: While the site moves from GitHub Pages (ADR 0005) the Worker is reachable on workers.dev. The move script
+  // FLYTT: (scripts/flytta-till-cloudflare.sh) sets this to false and attaches the custom domain below when it is done.
+  "workers_dev": true,
+  "preview_urls": true,
+  // FLYTT: "routes" is attached in the move, after the zone is on Cloudflare.
+  // "routes": [{ "pattern": "www.streetlight.nu", "custom_domain": true }]
+}

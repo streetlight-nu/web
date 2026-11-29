@@ -20,7 +20,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Prefixes an internal path with the site's base path (GitHub Pages sub-path). */
+/** Prefixes an internal path with the site's base path ("/" on Cloudflare, ADR 0005). */
 export function href(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;

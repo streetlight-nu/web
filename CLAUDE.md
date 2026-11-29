@@ -1,6 +1,6 @@
 # Streetlight
 
-Statisk webbplats (Astro, React-öar, Tailwind v4) för en ideell förening med 20 fadderbarn i Addis Abeba. Den ska få nya faddrar och berätta om arbetet. Publiceras på GitHub Pages från `master`.
+Statisk webbplats (Astro, React-öar, Tailwind v4) för en ideell förening med 20 fadderbarn i Addis Abeba. Den ska få nya faddrar och berätta om arbetet. Publiceras på Cloudflare Workers från `master`, med Worker-kod bara för `/api/*` (`docs/adr/0005`, `0006`).
 
 ## Läs först, efter vad du gör
 

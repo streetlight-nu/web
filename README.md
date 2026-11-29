@@ -17,6 +17,7 @@ npm run dev
 | --- | --- |
 | `npm run dev` | Startar utvecklingsservern på http://localhost:4321 |
 | `npm run build` | Bygger den statiska sajten till `dist/` |
+| `npx wrangler dev` | Visar `dist/` med Workern (`/api/*`) och `public/_headers`, som i produktion. Kräver `npm run build` först |
 | `npm run preview` | Visar det byggda resultatet lokalt |
 | `npm run check` | Typkontroll |
 | `npm test` | Enhetstester (Vitest) |
@@ -38,7 +39,7 @@ Föreningsuppgifterna (organisationsnummer, 90-konto, Swish-nummer, kontakt-e-po
 
 Komponenterna läser uppgifterna med `hamtaForeningsuppgifter()` från `src/lib/foreningsuppgifter.ts` och skriver aldrig in ett värde själva. Ett tomt fält visas inte alls. Ett felaktigt värde, till exempel en e-post som inte är en e-postadress, stoppar bygget.
 
-`npm run test:e2e` bygger själv sajten tre gånger till (den tredje, `dist-av/`, för funktionsflaggorna, se Funktionsflaggor), med testfiler i stället för datafilerna (via `FORENINGSUPPGIFTER_FIL` och `JULPAKET_FIL`), och med de påhittade exempelinläggen i `tests/fixtures/nyheter/` i stället för Nyheter (via `NYHETER_MAPP`), så att testerna aldrig beror på vad föreningen har fyllt i: till `dist-ifylld/` med ifyllda uppgifter (`tests/fixtures/*-ifylld.json`) på porten `E2E_PORT_IFYLLD`, och till `dist-tom/` med tomma uppgifter (`tests/fixtures/*-tom.json`) på porten `E2E_PORT_TOM`. Utan dem används de portarna efter `E2E_PORT` (standard 4321, 4322 och 4323; `dist-av/` får 4324). Den vanliga sajten i `dist/` bygger du själv innan. Testerna som kontrollerar att tomma fält inte syns går mot `dist-tom/`.
+`npm run test:e2e` bygger själv sajten tre gånger till (den tredje, `dist-av/`, för funktionsflaggorna, se Funktionsflaggor), med testfiler i stället för datafilerna (via `FORENINGSUPPGIFTER_FIL` och `JULPAKET_FIL`), och med de påhittade exempelinläggen i `tests/fixtures/nyheter/` i stället för Nyheter (via `NYHETER_MAPP`), så att testerna aldrig beror på vad föreningen har fyllt i: till `dist-ifylld/` med ifyllda uppgifter (`tests/fixtures/*-ifylld.json`) på porten `E2E_PORT_IFYLLD`, och till `dist-tom/` med tomma uppgifter (`tests/fixtures/*-tom.json`) på porten `E2E_PORT_TOM`. Utan dem används de portarna efter `E2E_PORT` (standard 4321, 4322 och 4323; `dist-av/` får 4324, och Workern via `wrangler dev` 4325, `E2E_PORT_WORKER`). Den vanliga sajten i `dist/` bygger du själv innan. Testerna som kontrollerar att tomma fält inte syns går mot `dist-tom/`.
 
 ## Funktionsflaggor
 
@@ -85,13 +86,19 @@ Sidan Engagera dig (`src/pages/[engagera].astro`, `/engagera-dig`, bakom flaggan
 
 ## Publicering
 
-GitHub Actions kör typkontroll, enhetstester, bygge och webbläsartester på varje push. När allt går igenom på `master` publiceras sajten på GitHub Pages på https://www.streetlight.nu (`streetlight.nu` skickas vidare dit).
+GitHub Actions kör typkontroll, enhetstester, bygge och webbläsartester på varje push. När allt går igenom på `master` publiceras sajten på Cloudflare Workers på https://www.streetlight.nu ([ADR 0005](docs/adr/0005-cloudflare-workers-ersatter-github-pages.md)). `streetlight.nu` skickas vidare dit av en omdirigeringsregel i Cloudflare.
 
-Det föreningen sparar i Pages CMS (`src/data/`, `src/content/` och `src/assets/`) går en snabbare väg: `innehall.yml` kör bara enhetstester och bygge (bygget validerar all data mot sina scheman) och publicerar sedan. Typkontrollen och webbläsartesterna hoppas över, eftersom ingen kod har ändrats. `ci.yml` hoppar över pushar som bara rör de sökvägarna. Rör en commit något annat kör `ci.yml` allt, som vanligt. Båda publicerar via samma `concurrency`-grupp `pages`, så två publiceringar körs aldrig samtidigt.
+Det föreningen sparar i Pages CMS (`src/data/`, `src/content/` och `src/assets/`) går en snabbare väg: `innehall.yml` kör bara enhetstester och bygge (bygget validerar all data mot sina scheman) och publicerar sedan. Typkontrollen och webbläsartesterna hoppas över, eftersom ingen kod har ändrats. `ci.yml` hoppar över pushar som bara rör de sökvägarna. Rör en commit något annat kör `ci.yml` allt, som vanligt. Båda publicerar via samma `concurrency`-grupp `publicering`, så två publiceringar körs aldrig samtidigt.
 
 Redaktörer skriver Nyheter i [Pages CMS](https://app.pagescms.org), som läser `.pages.yml` och committar direkt till `master`. Instruktionen för redaktörer finns i [docs/redaktorer.md](docs/redaktorer.md). Bilder laddas upp till `src/assets/nyheter/` och optimeras vid bygget.
 
-Domänen `www.streetlight.nu` är satt under Settings › Pages (GitHub skickar `streetlight.nu` vidare dit), och repovariablerna `SITE_URL` (`https://www.streetlight.nu`) och `BASE_PATH` (`/`) är satta. DNS hos domänleverantören har fyra A-poster mot GitHub Pages (185.199.108.153 till 185.199.111.153) och en CNAME för `www` mot `streetlight-nu.github.io`. Utan variablerna bygger CI för `https://streetlight-nu.github.io/web/`.
+**Cloudflare.** Sajten är en Worker med Static Assets (`wrangler.jsonc`, namnet `streetlight-web`). Den serverar `dist/`, och Worker-koden i `src/worker/index.ts` körs bara för `/api/*` ([ADR 0006](docs/adr/0006-worker-kod-bredvid-ett-statiskt-bygge.md)). Rubriker som gäller hela sajten står i `public/_headers`. Publiceringen använder repo-secrets `CLOUDFLARE_API_TOKEN` (bara Workers-behörighet på föreningens konto) och `CLOUDFLARE_ACCOUNT_ID`. Kontot ägs av föreningen. `SITE_URL` är `https://www.streetlight.nu` i båda arbetsflödena, och sajten ligger alltid på `/`.
+
+**Förhandsvisning.** En pull request från en gren i repot får en förhandsadress (`wrangler versions upload`) när testerna har gått igenom, som en kommentar på pull requesten. Förhandsbygget är inte produktion: funktioner som är `ejProduktion` syns, och varje sida har `<meta name="robots" content="noindex">`. Pull requests från forkar och från Dependabot får ingen förhandsvisning, eftersom de inte får secrets.
+
+**Köra Workern lokalt.** `npm run build` och sedan `npx wrangler dev` visar bygget med Workern och `_headers`, som i produktion. Utan `wrangler dev` finns bara de statiska sidorna (`npm run preview`), och `/api/*` svarar inte.
+
+**Domänen.** Zonen `streetlight.nu` ligger hos Cloudflare, och `www.streetlight.nu` är en anpassad domän på Workern. DNS-posterna för e-post (MX, SPF, DKIM, DMARC) ligger i samma zon och ska inte ändras när sajten flyttas.
 
 ## Mätning
 

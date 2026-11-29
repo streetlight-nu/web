@@ -280,14 +280,24 @@ fi
 
 # ── 3 ─────────────────────────────────────────────────────────────────────
 if kor 3; then
-  stage "Cloudflare-konto som föreningen äger"
-  say "Kontot ska ägas av föreningen, inte av en privatperson (ADR 0005)."
-  open_url "https://dash.cloudflare.com/sign-up"
-  step "Skapa kontot med föreningens roll-adress (en adress som styrelsen kommer åt)."
-  step "Slå på tvåstegsverifiering för kontot."
-  step "Bjud in minst en person till under Manage Account → Members, med rollen Super Administrator."
-  step "Välj gratisplanen (Free) när du lägger till domänen senare."
-  pause "Kontot finns och minst två personer kommer åt det. Enter."
+  stage "Föreningens Cloudflare-konto och den gamla Workern 'web'"
+  say "Allt ligger på föreningens konto (ADR 0005), inte på en privatperson. Där finns redan en Worker 'web' med Cloudflares git-koppling."
+  say "Den kopplingen publicerar vid sidan av våra tester och ger en röd check ('Workers Builds: web') på varje pull request."
+  open_url "https://dash.cloudflare.com/"
+  step "Logga in på föreningens konto. Finns inget konto på föreningens roll-adress än, skapa det: https://dash.cloudflare.com/sign-up"
+  step "Kontrollera under Manage Account → Members att ägaren är föreningens roll-adress och att minst en person till är Super Administrator."
+  step "Kontrollera att tvåstegsverifiering är på för ägaren."
+  open_url "https://dash.cloudflare.com/?to=/:account/workers-and-pages"
+  step "Öppna Workern 'web'. Titta under Metrics och Domains & Routes: får den trafik, eller har den en domän? Finns det en domän eller trafik, avbryt och fråga den som satte upp den."
+  step "Settings → Builds → Disconnect (koppla bort git-kopplingen)."
+  if confirm "Workern 'web' är oanvänd. Radera den (Settings → Delete)?"; then
+    step "Settings → Delete. Bekräfta namnet."
+    pause "Workern 'web' är raderad. Enter."
+  else
+    SKIPPED+=("Workern 'web' ligger kvar på kontot, med git-kopplingen bortkopplad")
+  fi
+  note "Kontrollen 'Workers Builds: web' försvinner från pull requesten vid nästa push."
+  pause "Kontot är föreningens, minst två kommer åt det och kopplingen är borta. Enter."
 fi
 
 # ── 4 ─────────────────────────────────────────────────────────────────────

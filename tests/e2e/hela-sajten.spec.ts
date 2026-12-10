@@ -26,6 +26,13 @@ const SIDOR: [namn: string, sokvag: string][] = [
   ...(funktionPa("engagera") ? ([["Engagera dig", "engagera-dig"]] as [string, string][]) : []),
   ...(funktionPa("historia") ? ([["Vår historia", "historia"]] as [string, string][]) : []),
   ["Ge ett julpaket", "julpaket"],
+  ...(funktionPa("prenumeration") && funktionPa("egenPrenumeration")
+    ? ([
+        ["Bekräfta i din e-post", "nyheter-med-epost/bekrafta"],
+        ["Nu får du nyheterna med e-post", "nyheter-med-epost/klart"],
+        ["Anmälan gick inte", "nyheter-med-epost/gick-inte"],
+      ] as [string, string][])
+    : []),
 ];
 
 /** Words GLOSSARY.md tells us to avoid, which have slipped into texts before. */

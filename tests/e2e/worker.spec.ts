@@ -38,3 +38,20 @@ test("filerna i /_astro/ cachas länge, eftersom namnet ändras när innehållet
   expect(svar.status()).toBe(200);
   expect(svar.headers()["cache-control"]).toContain("immutable");
 });
+
+test("formuläret Få nyheterna med e-post leder till Titta i din e-post, utan att anropa Resend utanför www.streetlight.nu", async ({
+  request,
+}) => {
+  const svar = await request.post("api/prenumeration", {
+    form: { epost: "anna@exempel.se", medgivande: "ja", webbplats: "" },
+    maxRedirects: 0,
+  });
+  expect(svar.status()).toBe(303);
+  expect(new URL(svar.headers()["location"]).pathname).toBe("/nyheter-med-epost/bekrafta/");
+});
+
+test("formuläret utan medgivande leder till Anmälan gick inte", async ({ request }) => {
+  const svar = await request.post("api/prenumeration", { form: { epost: "anna@exempel.se" }, maxRedirects: 0 });
+  expect(svar.status()).toBe(303);
+  expect(new URL(svar.headers()["location"]).pathname).toBe("/nyheter-med-epost/gick-inte/");
+});

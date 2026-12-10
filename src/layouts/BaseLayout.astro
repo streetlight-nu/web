@@ -22,8 +22,10 @@ interface Props {
   /** Open Graph's type: an inlägg is an "article", every other page a "website". */
   ogType?: "website" | "article";
   delningsbild?: Delningsbild;
+  /** Asks search engines not to list the page, also in production (the pages after the form on Nyheter). */
+  noindex?: boolean;
 }
-const { title, description, current, ogType = "website", delningsbild } = Astro.props;
+const { title, description, current, ogType = "website", delningsbild, noindex = false } = Astro.props;
 const pageTitle = title === "Streetlight" ? title : `${title} | Streetlight`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // The standard image, drawn by scripts/rita-delningsbild.mjs from the logo on green.
@@ -44,7 +46,7 @@ const bild: Delningsbild = delningsbild ?? {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {/* Only the build on master is the real site. Preview builds of pull requests are not to be found in a search. */}
-    {!arProduktion() && <meta name="robots" content="noindex" />}
+    {(noindex || !arProduktion()) && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href={href("/favicon.svg")} />
     <meta name="theme-color" content="#0E4A38" />
     <meta property="og:type" content={ogType} />

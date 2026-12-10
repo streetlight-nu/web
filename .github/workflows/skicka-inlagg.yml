@@ -1,0 +1,41 @@
+# Sends an inlägg as e-mail with Resend (ADR 0007). Started by the button "Skicka som e-post" on an inlägg in Pages CMS
+# (`actions` in .pages.yml), which passes the inlägg's path and the editor's choice in `payload`. The work is in
+# scripts/skicka-inlagg.mjs and src/lib/utskick.ts.
+name: Skicka inlägg med e-post
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: Pages CMS context as JSON.
+        type: string
+        required: true
+
+# One send at a time, so two presses on the button cannot both pass the check that the inlägg has not been sent.
+concurrency:
+  group: nyheter-med-epost
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  skicka:
+    # Only from master: an inlägg on another branch is not published, and the check on the live site would fail anyway.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Skicka
+        # The payload is untrusted (it comes from Pages CMS), so it goes in as an environment variable, never into the
+        # shell command.
+        run: node scripts/skicka-inlagg.mjs
+        env:
+          PAYLOAD: ${{ inputs.payload }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_SEGMENT_ID: ${{ secrets.RESEND_SEGMENT_ID }}
+          PROVMOTTAGARE: ${{ secrets.PROVMOTTAGARE }}

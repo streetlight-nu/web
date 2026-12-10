@@ -9,7 +9,7 @@ import { harExempel, perAr } from "@/lib/nyheter";
 import { allaNyheter } from "@/lib/nyheter-samling";
 import { href } from "@/lib/utils";
 
-const { prenumeration } = hamtaFunktioner();
+const { prenumeration, egenPrenumeration } = hamtaFunktioner();
 const inlagg = await allaNyheter();
 const ingress =
   "Rapporter från besöken, nyheter från föreningen, berättelser från familjerna och tack till er som är faddrar.";
@@ -59,7 +59,7 @@ const ingress =
     </div>
   </section>
 
-  {prenumeration && <NyheterMedEpost />}
+  {prenumeration && <NyheterMedEpost egen={egenPrenumeration} />}
 </BaseLayout>
 
 <style>

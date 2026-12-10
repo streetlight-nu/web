@@ -139,7 +139,22 @@ Under **Funktioner** i menyn väljer du om en sida visas. Det gäller **Vår his
 
 En sida som är **Av** finns inte alls, så den som har en länk till den får ”sidan finns inte”. Ett formulär som är **Av** visas inte alls.
 
-## 10. Mätning
+**Föreningens eget formulär för nyheter med e-post** väljer vilket formulär som visas: föreningens eget, eller det gamla hos Wix. Låt det stå på **Bara i testbyggen** tills sajten har flyttat till Cloudflare och utskicken är inställda. Då visas Wix-formuläret på den publicerade sajten.
+
+## 10. Skicka ett inlägg med e-post
+
+De som har anmält sig i föreningens eget formulär får ett inlägg med e-post när du trycker på en knapp. Inget skickas av sig självt när du sparar.
+
+1. Skriv inlägget och spara. Vänta några minuter tills inlägget syns på sajten.
+2. Öppna inlägget i Pages CMS och tryck på **Skicka som e-post** högst upp.
+3. Välj **Ett prov till provmottagarna** och tryck **Skicka**. Läs provet i din e-post. Rätta och spara om något är fel, vänta tills sajten är publicerad och skicka ett nytt prov.
+4. När provet ser bra ut: tryck **Skicka som e-post** igen, välj **Alla som får nyheterna med e-post** och tryck **Skicka**.
+
+Ett inlägg går bara till alla en gång och kan inte tas tillbaka. Trycker du igen får du ett fel som säger att inlägget redan är skickat. Mejlet har samma rubrik, ingress, bild och text som inlägget, och en knapp till inlägget på sajten. Längst ned finns en länk där mottagaren kan sluta få nyheterna. Svar på mejlet går till föreningens kontakt-e-post. Exempelinlägg kan bara skickas som prov.
+
+Om något går fel visar Pages CMS att körningen misslyckades. Öppna körningen för att se varför, till exempel att inlägget inte har publicerats än.
+
+## 11. Mätning
 
 Under **Mätning** i menyn skriver du in id:t för föreningens Google Tag Manager-container, till exempel `GTM-ABC1234`. Containern mäter hur många som besöker sajten och hur många som blir faddrar eller ger en gåva, tillsammans med de händelser som Repejo skickar.
 
@@ -151,13 +166,13 @@ Med ett id visas en ruta längst ned på varje sida där besökaren väljer **Ac
 
 Vad som räknas som en fadder eller en gåva ställer du in i Google Tag Manager och Google Analytics, inte här.
 
-## 11. Byt årsredovisning
+## 12. Byt årsredovisning
 
 Länken ”Läs årsredovisningen” finns under Kontakt på **Om Streetlight** och i svaret på ”Hur vet jag att pengarna når fram?”. Den hämtas från fältet **Länk till senaste årsredovisningen** under **Föreningsuppgifter**.
 
 Årsredovisningen ligger som en PDF på webbplatsen, och fältet innehåller sökvägen till den, till exempel `/dokument/streetlight-arsredovisning-2025.pdf`. En PDF går inte att ladda upp i Pages CMS. Skicka därför den nya årsredovisningen till den som sköter webbplatsen, så lägger hen in filen och ändrar sökvägen. Ligger årsredovisningen redan någon annanstans på nätet kan du i stället skriva hela webbadressen, som börjar med `https://`, och spara.
 
-## 12. Villkor och kontakt
+## 13. Villkor och kontakt
 
 Sidan **Villkor och kontakt** (`/villkor`) visar vem föreningen är, hur betalning och leverans går till och vad som gäller om en givare ångrar sig eller något blir fel. Banken bakom Swish Handel kräver sidan, och den länkas från sidfoten och under betalformuläret på **Ge ett julpaket** och **Bli fadder**.
 

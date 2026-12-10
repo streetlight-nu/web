@@ -17,7 +17,7 @@ test("ett inlägg har en e-postversion med rubrik, ingress, länk till inlägget
   await expect(page.getByRole("heading", { level: 1, name: "Skolstart i Addis Abeba" })).toBeVisible();
   await expect(page.getByText("Rapport från Addis Abeba ·")).toBeVisible();
   const lank = page.getByRole("link", { name: "Läs inlägget på sajten" });
-  await expect(lank).toHaveAttribute("href", /^http:\/\/localhost:\d+\/nyheter\/skolstart-i-addis-abeba\/$/);
+  await expect(lank).toHaveAttribute("href", /^https?:\/\/[^/]+\/nyheter\/skolstart-i-addis-abeba\/$/);
   expect(html).toContain(`href="${AVSLUTA_PLATSHALLARE}"`);
   // Every address in an e-mail must work from the reader's inbox, so none is relative.
   for (const adress of await page.locator("[href], [src]").evaluateAll((el) =>

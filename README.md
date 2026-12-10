@@ -84,6 +84,16 @@ Formuläret för att bli fadder ligger på Bli fadder (`src/pages/bli-fadder.ast
 
 Sidan Engagera dig (`src/pages/[engagera].astro`, `/engagera-dig`, bakom flaggan `engagera`) låter besökaren starta en egen insamling hos Repejo. Tillfällena (Födelsedag, Jubileum, Sportevent) visas som en lista med ikoner (`Kategoriikon.astro`, ikoner ur Phosphor Icons), och bredvid finns en enda Repejo-knapp `<repejo-p2p-create-button>` utan kategori, så Repejos egen dialog frågar efter tillfället. `Repejo.astro` kan fortfarande ge en knapp en kategori (`kategori`, värdena i `INSAMLINGSKATEGORI` i `src/lib/repejo.ts`: `birthday`, `anniversary` och `sport_event`). Sidan visar inte Repejos lista med pågående insamlingar, men `Repejo.astro` har kvar den (`del="insamlingar"`). Materialet för att hitta nya faddrar (affisch, folder, bilder) läggs till när föreningen har gjort det.
 
+## Nyheter med e-post
+
+Besökaren anmäler sig i formuläret ”Få nyheterna med e-post” på Nyheter (`NyheterMedEpost.astro`). Med flaggan `egenPrenumeration` på är det föreningens eget formulär, annars Wix-formuläret i en iframe (`src/lib/prenumeration.ts`). Det egna formuläret postar till Workern, som skickar ett bekräftelsemejl med Resend och lägger adressen i Resends segment först när länken i mejlet öppnas (`src/worker/prenumeration.ts`, [ADR 0007](docs/adr/0007-nyheter-med-epost-med-resend-och-workern.md)). Workern anropar bara Resend på `www.streetlight.nu`; i förhandsversioner och under `wrangler dev` går den igenom stegen utan att skicka något. Texterna och adresserna finns i `src/lib/nyheter-med-epost.ts`, mejlens utseende i `src/lib/epostmall.ts`.
+
+Varje inlägg har en e-postversion på `/nyheter/<slug>/epost.html`, som ingen sida länkar till. Knappen **Skicka som e-post** i Pages CMS (`actions` i `.pages.yml`) kör `.github/workflows/skicka-inlagg.yml`, som hämtar e-postversionen från den publicerade sajten och skickar den till segmentet, en gång per inlägg, eller som prov till `PROVMOTTAGARE` (`scripts/skicka-inlagg.mjs`, `src/lib/utskick.ts`). Instruktionen för redaktörerna står i [docs/redaktorer.md](docs/redaktorer.md).
+
+Worker-secrets (`npx wrangler secret put <NAMN>`): `RESEND_API_KEY`, `RESEND_SEGMENT_ID` och `PRENUMERATION_HEMLIGHET` (en lång slumpmässig sträng). Repo-secrets: `RESEND_API_KEY`, `RESEND_SEGMENT_ID` och `PROVMOTTAGARE` (adresser åtskilda med komma). Domänen `streetlight.nu` måste vara verifierad hos Resend för avsändaren i `AVSANDARE`.
+
+Webbläsartesterna visar det egna formuläret i `dist-ifylld/` (`tests/fixtures/funktioner-ejproduktion.json`) och Wix-formuläret i `dist-tom/` (`tests/fixtures/funktioner-wix.json`).
+
 ## Publicering
 
 GitHub Actions kör typkontroll, enhetstester, bygge och webbläsartester på varje push. När allt går igenom på `master` publiceras sajten på Cloudflare Workers på https://www.streetlight.nu ([ADR 0005](docs/adr/0005-cloudflare-workers-ersatter-github-pages.md)). `streetlight.nu` skickas vidare dit av en omdirigeringsregel i Cloudflare.

@@ -81,8 +81,9 @@ export default defineConfig({
         " OM_FORENINGEN_FIL=tests/fixtures/om-foreningen-tom.json" +
         " HISTORIA_FIL=tests/fixtures/historia-tom.json" +
         " MATNING_FIL=tests/fixtures/matning-tom.json" +
-        // Not production, so that the form Få nyheterna med e-post (`ejProduktion`) is on.
-        " MILJO= FUNKTIONER_FIL=tests/fixtures/funktioner-ejproduktion.json" +
+        // Not production, so that the form Få nyheterna med e-post (`ejProduktion`) is on, and with Wix's form instead of
+        // the association's own (`egenPrenumeration` av), which the filled-in build shows.
+        " MILJO= FUNKTIONER_FIL=tests/fixtures/funktioner-wix.json" +
         " FRAGOR_MAPP=tests/fixtures/fragor NYHETER_MAPP=tests/fixtures/nyheter" +
         ` npm run build -- --outDir ${emptyOutDir}` +
         ` && npm run preview -- --outDir ${emptyOutDir} --port ${emptyPort} --ignore-lock`,

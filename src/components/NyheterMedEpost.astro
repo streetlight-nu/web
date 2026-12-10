@@ -2,11 +2,21 @@
 /**
  * The section "Få nyheterna med e-post" (#nyheter-med-epost), on green after a thin tibeb band: the heading
  * and lede on the left, the white form panel on the right, stacked on narrow screens.
- * The form is the association's Wix form in an iframe (src/lib/prenumeration.ts), .
+ * The form is either the association's own (`egen`, behind the flag `egenPrenumeration`, ADR 0007): a plain HTML form
+ * that posts to the Worker and works without JavaScript; or the association's Wix form in an iframe
+ * (src/lib/prenumeration.ts).
  */
 import TibebBand from "@/components/TibebBand.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { ANMALAN_SOKVAG, FALT, MEDGIVANDE_TEXT } from "@/lib/nyheter-med-epost";
 import { PRENUMERATION_URL } from "@/lib/prenumeration";
 import { href } from "@/lib/utils";
+
+interface Props {
+  /** The association's own form instead of Wix's. */
+  egen?: boolean;
+}
+const { egen = false } = Astro.props;
 ---
 
 <TibebBand variant="thin" />
@@ -34,15 +44,65 @@ import { href } from "@/lib/utils";
     </div>
 
     <div class="min-w-0 max-w-[540px] flex-[1_1_440px]">
-      {/*
-        Wix draws the card on a page of its own, 16 px in from the sides and 48 px down. The iframe is cut to the card:
-        pulled up and left by those margins, and clipped by the box around it. The card's height steps with the
-        width, as its text wraps (measured 2026-11-23 on Wix's own page: 402 px from 410 px wide, 426 px from 358,
-        492 px from 314, 516 px under that), so the box follows its own width. The box is 120 px taller than the card and white like it, so the
-        feedback under a field (errors, thanks) grows into room that is already there instead of being cut off or
-        moving the page. If the form is changed at Wix, measure again.
-      */}
+      {
+        egen ? (
+          <form
+            id="prenumeration-formular"
+            method="post"
+            action={href(ANMALAN_SOKVAG)}
+            aria-labelledby="nyheter-med-epost-rubrik"
+            class="on-light grid gap-6 rounded-[8px] bg-white p-[clamp(24px,4vw,40px)] text-ink"
+          >
+            <div class="grid min-w-0 gap-[7px]">
+              <label for="prenumeration-epost" class="text-label font-semibold">
+                Din e-post
+              </label>
+              <input
+                id="prenumeration-epost"
+                name={FALT.epost}
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="320"
+                class="w-full min-w-0 rounded-lg border-2 border-input bg-white px-3.5 py-[13px] font-text text-body text-ink caret-thread-red transition-[border-color] duration-200 hover:border-ink/50 focus:border-green focus:outline-3 focus:outline-offset-2 focus:outline-green"
+              />
+            </div>
+            {/* People never see this field. A robot that fills it in gets no e-mail (src/worker/prenumeration.ts). */}
+            <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+              <label for="prenumeration-webbplats">Lämna tomt</label>
+              <input id="prenumeration-webbplats" name={FALT.falla} type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <label for="prenumeration-medgivande" class="flex min-h-11 cursor-pointer items-start gap-3 text-body">
+              <input
+                id="prenumeration-medgivande"
+                name={FALT.medgivande}
+                value="ja"
+                type="checkbox"
+                required
+                class="mt-[3px] size-[22px] shrink-0 cursor-pointer accent-green"
+              />
+              <span>{MEDGIVANDE_TEXT}</span>
+            </label>
+            <button
+              type="submit"
+              class={buttonVariants({ variant: "ink", className: "justify-self-start" })}
+            >
+              Anmäl mig
+            </button>
+            <p class="text-label text-ink-soft">
+              Du får ett mejl med en länk. Först när du har klickat på den får du nyheterna.
+            </p>
+          </form>
+        ) : (
       <div class="@container">
+        {/*
+          Wix draws the card on a page of its own, 16 px in from the sides and 48 px down. The iframe is cut to the card:
+          pulled up and left by those margins, and clipped by the box around it. The card's height steps with the
+          width, as its text wraps (measured 2026-11-23 on Wix's own page: 402 px from 410 px wide, 426 px from 358,
+          492 px from 314, 516 px under that), so the box follows its own width. The box is 120 px taller than the card and white like it, so the
+          feedback under a field (errors, thanks) grows into room that is already there instead of being cut off or
+          moving the page. If the form is changed at Wix, measure again.
+        */}
         <div class="h-[530px] overflow-hidden rounded-[8px] bg-white @max-[409px]:h-[554px] @max-[357px]:h-[620px] @max-[313px]:h-[644px]">
           <iframe
             id="prenumeration-formular"
@@ -52,6 +112,8 @@ import { href } from "@/lib/utils";
             class="-mt-12 -ml-4 block h-[700px] w-[calc(100%+2rem)] border-0"></iframe>
         </div>
       </div>
+        )
+      }
     </div>
   </div>
 </section>

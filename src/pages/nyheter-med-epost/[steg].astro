@@ -1,0 +1,77 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import TibebBand from "@/components/TibebBand.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { hamtaFunktioner } from "@/lib/funktioner";
+import { ANMALD_SIDA, BEKRAFTAD_SIDA, FEL_SIDA } from "@/lib/nyheter-med-epost";
+import { href } from "@/lib/utils";
+
+/**
+ * The three pages the Worker sends a visitor to after the form "Få nyheterna med e-post" (ADR 0007): check your
+ * e-mail, done, and something did not work. They exist only when the association's own form does (the flag
+ * `egenPrenumeration`), and search engines are asked not to list them.
+ */
+export function getStaticPaths() {
+  const { prenumeration, egenPrenumeration } = hamtaFunktioner();
+  if (!prenumeration || !egenPrenumeration) return [];
+  const steg = (sida: string) => sida.replace(/^\/nyheter-med-epost\//, "").replace(/\/$/, "");
+  return [
+    {
+      params: { steg: steg(ANMALD_SIDA) },
+      props: {
+        titel: "Bekräfta i din e-post",
+        rubrik: ["Titta i din ", "e-post."],
+        text: "Vi har skickat ett mejl med en länk. Klicka på den, så får du föreningens nyheter med e-post. Hittar du inte mejlet kan det ha hamnat bland skräpposten.",
+        lank: { text: "Läs inläggen på Nyheter", till: "/nyheter" },
+      },
+    },
+    {
+      params: { steg: steg(BEKRAFTAD_SIDA) },
+      props: {
+        titel: "Nu får du nyheterna med e-post",
+        rubrik: ["Tack, nu är ", "det klart."],
+        text: "Nästa gång föreningen skriver ett inlägg får du det med e-post. Längst ned i varje mejl finns en länk om du vill sluta få dem.",
+        lank: { text: "Läs inläggen på Nyheter", till: "/nyheter" },
+      },
+    },
+    {
+      params: { steg: steg(FEL_SIDA) },
+      props: {
+        titel: "Anmälan gick inte",
+        rubrik: ["Det där ", "gick inte."],
+        text: "Länken kan vara för gammal, eller så gick något fel hos oss. Ingenting har sparats. Fyll i formuläret igen, så skickar vi en ny länk.",
+        lank: { text: "Till formuläret", till: "/nyheter#nyheter-med-epost" },
+      },
+    },
+  ];
+}
+
+interface Props {
+  titel: string;
+  rubrik: [string, string];
+  text: string;
+  lank: { text: string; till: string };
+}
+const { titel, rubrik, text, lank } = Astro.props;
+---
+
+<BaseLayout title={titel} description={text} current="nyheter" noindex>
+  <div slot="header" class="pt-[clamp(28px,5vw,56px)] pb-[clamp(36px,5vw,60px)]">
+    <h1 class="text-[clamp(2.2rem,5.4vw,4.6rem)] leading-[0.98] tracking-[-0.035em]">
+      {rubrik[0]}<span class="text-gold">{rubrik[1]}</span>
+    </h1>
+  </div>
+  <TibebBand slot="header-after" variant="thin" />
+
+  <section class="bg-cotton py-[clamp(48px,7vw,88px)] text-ink">
+    <div class="band-inner">
+      <p class="max-w-[52ch] text-lede">{text}</p>
+      <a
+        class={buttonVariants({ variant: "line-ink", className: "mt-8" })}
+        href={href(lank.till)}
+      >
+        {lank.text}
+      </a>
+    </div>
+  </section>
+</BaseLayout>

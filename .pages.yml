@@ -161,6 +161,17 @@ content:
             - { value: pa, label: På, visas överallt }
             - { value: av, label: Av, visas ingenstans }
             - { value: ejProduktion, label: Bara i testbyggen, inte på den publicerade sajten }
+      - name: egenPrenumeration
+        label: Föreningens eget formulär för nyheter med e-post (i stället för Wix-formuläret)
+        description: Låt stå på Bara i testbyggen tills sajten har flyttat till Cloudflare och Resend är inställt. Med Av eller Bara i testbyggen visas Wix-formuläret på den publicerade sajten.
+        type: select
+        required: true
+        default: ejProduktion
+        options:
+          values:
+            - { value: pa, label: På, visas överallt }
+            - { value: av, label: Av, visas ingenstans }
+            - { value: ejProduktion, label: Bara i testbyggen, inte på den publicerade sajten }
 
   - name: vanligaFragor
     label: Vanliga frågor
@@ -412,6 +423,28 @@ content:
     # The file name becomes the inlägg's address: /nyheter/<title as a slug>. {primary} is the primary
     # field (view.primary, the title), which Pages CMS slugifies when the inlägg is created.
     filename: "{primary}.md"
+    # "Skicka som e-post" runs .github/workflows/skicka-inlagg.yml with the inlägg's path (ADR 0007).
+    actions:
+      - name: skicka-som-epost
+        label: Skicka som e-post
+        icon: Mail01
+        workflow: skicka-inlagg.yml
+        ref: master
+        scope: entry
+        cancelable: false
+        confirm:
+          title: Skicka inlägget med e-post?
+          message: Spara först och vänta tills inlägget syns på sajten. Ett prov går bara till provmottagarna. Till alla går inlägget en gång och kan inte tas tillbaka.
+          button: Skicka
+        fields:
+          - name: mottagare
+            label: Till vem
+            type: select
+            required: true
+            default: prov
+            options:
+              - { label: Ett prov till provmottagarna, value: prov }
+              - { label: Alla som får nyheterna med e-post, value: alla }
     view:
       fields: [title, topic, date]
       primary: title

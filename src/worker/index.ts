@@ -3,8 +3,10 @@
  * else is served from the static assets without running any code.
  */
 
-/** What the Worker needs from its environment. Secrets (for example the Resend key) are added here when used. */
-export interface Miljo {
+import { hanteraPrenumeration, type PrenumerationsMiljo } from "./prenumeration";
+
+/** What the Worker needs from its environment. Secrets are Worker secrets (`wrangler secret put`), never in the repo. */
+export interface Miljo extends PrenumerationsMiljo {
   /** The static site in dist/. */
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
@@ -15,6 +17,8 @@ export async function hantera(request: Request, miljo: Miljo): Promise<Response>
   if (pathname === "/api/halsa") {
     return Response.json({ status: "ok" }, { headers: { "cache-control": "no-store" } });
   }
+  const prenumeration = await hanteraPrenumeration(request, miljo);
+  if (prenumeration) return prenumeration;
   if (pathname.startsWith("/api/")) {
     return Response.json({ fel: "Finns inte" }, { status: 404, headers: { "cache-control": "no-store" } });
   }

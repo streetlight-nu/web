@@ -10,7 +10,7 @@ describe("funktionsflaggorna i src/data/funktioner.json", () => {
   test("en flagga som saknas, en okänd flagga och ett okänt läge stoppar bygget", () => {
     expect(() => tolkaFunktioner({ historia: "pa", engagera: "pa" })).toThrow(/prenumeration/);
     expect(() => tolkaFunktioner({ historia: "pa", engagera: "pa", nyFunktion: "pa" })).toThrow();
-    expect(() => tolkaFunktioner({ historia: "ja", engagera: "pa", prenumeration: "pa" })).toThrow(/historia måste vara pa, av, ejProduktion/);
+    expect(() => tolkaFunktioner({ historia: "ja", engagera: "pa", prenumeration: "pa", egenPrenumeration: "pa" })).toThrow(/historia måste vara pa, av, ejProduktion/);
   });
 
   test("påslaget läge visas överallt, avstängt ingenstans och ejProduktion bara utanför produktion", () => {
@@ -37,24 +37,24 @@ describe("hamtaFunktioner", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   test("läser filen som FUNKTIONER_FIL pekar på", () => {
-    vi.stubEnv("FUNKTIONER_FIL", skrivFil({ historia: "pa", engagera: "pa", prenumeration: "pa" }));
+    vi.stubEnv("FUNKTIONER_FIL", skrivFil({ historia: "pa", engagera: "pa", prenumeration: "pa", egenPrenumeration: "pa" }));
     vi.stubEnv("MILJO", "");
-    expect(hamtaFunktioner()).toEqual({ historia: true, engagera: true, prenumeration: true });
+    expect(hamtaFunktioner()).toEqual({ historia: true, engagera: true, prenumeration: true, egenPrenumeration: true });
   });
 
   test("ejProduktion är på utan MILJO och av när MILJO=produktion", () => {
-    const fil = skrivFil({ historia: "pa", engagera: "pa", prenumeration: "pa" });
+    const fil = skrivFil({ historia: "pa", engagera: "pa", prenumeration: "pa", egenPrenumeration: "pa" });
     vi.stubEnv("FUNKTIONER_FIL", fil);
     vi.stubEnv("MILJO", "");
-    expect(hamtaFunktioner()).toEqual({ historia: true, engagera: true, prenumeration: true });
+    expect(hamtaFunktioner()).toEqual({ historia: true, engagera: true, prenumeration: true, egenPrenumeration: true });
     vi.stubEnv("MILJO", "produktion");
-    expect(hamtaFunktioner()).toEqual({ historia: true, engagera: true, prenumeration: true });
+    expect(hamtaFunktioner()).toEqual({ historia: true, engagera: true, prenumeration: true, egenPrenumeration: true });
   });
 
   test("ett annat värde på MILJO räknas inte som produktion", () => {
-    vi.stubEnv("FUNKTIONER_FIL", skrivFil({ historia: "ejProduktion", engagera: "ejProduktion", prenumeration: "ejProduktion" }));
+    vi.stubEnv("FUNKTIONER_FIL", skrivFil({ historia: "ejProduktion", engagera: "ejProduktion", prenumeration: "ejProduktion", egenPrenumeration: "ejProduktion" }));
     vi.stubEnv("MILJO", "test");
-    expect(hamtaFunktioner()).toEqual({ historia: true, engagera: true, prenumeration: true });
+    expect(hamtaFunktioner()).toEqual({ historia: true, engagera: true, prenumeration: true, egenPrenumeration: true });
   });
 
   test("en felaktig fil stoppar bygget", () => {

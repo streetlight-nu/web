@@ -69,11 +69,11 @@ Det slag av nyhet som ett inlägg är. Det finns exakt fyra: Rapport från Addis
 _Undvik_: kategori, tagg
 
 **Nyheter med e-post**:
-Att få föreningens nyheter skickade till sin e-post. Besökaren anmäler sig i formuläret ”Få nyheterna med e-post”, som är föreningens formulär hos Wix.
+Att få föreningens nyheter skickade till sin e-post. Besökaren anmäler sig i formuläret ”Få nyheterna med e-post” på Nyheter. Ett inlägg skickas när en redaktör trycker på **Skicka som e-post** i Pages CMS (ADR 0007).
 _Undvik_: nyhetsbrev, utskick
 
 **Prenumeration**:
-Att anmäla sig till Nyheter med e-post: en person lämnar sin e-post i föreningens formulär hos Wix.
+Att anmäla sig till Nyheter med e-post: en person lämnar sin e-post och sitt medgivande i formuläret och bekräftar med länken i mejlet som kommer. Föreningens formulär hos Wix används tills det egna är påslaget.
 _Undvik_: registrering, signup
 
 **Exempelinlägg**:

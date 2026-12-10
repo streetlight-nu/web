@@ -43,3 +43,19 @@ describe("Workern framför sajten", () => {
     expect(m.anrop).toEqual(["/apiet"]);
   });
 });
+
+describe("Workern och Nyheter med e-post", () => {
+  test("formuläret går till prenumerationen, inte till de statiska filerna", async () => {
+    const m = miljo();
+    const svar = await hantera(
+      new Request("https://forhand.example.workers.dev/api/prenumeration", {
+        method: "POST",
+        body: new URLSearchParams({ epost: "anna@exempel.se", medgivande: "ja" }),
+      }),
+      m,
+    );
+    expect(svar.status).toBe(303);
+    expect(new URL(svar.headers.get("location")!).pathname).toBe("/nyheter-med-epost/bekrafta/");
+    expect(m.anrop).toEqual([]);
+  });
+});

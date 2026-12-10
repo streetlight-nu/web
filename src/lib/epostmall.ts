@@ -68,9 +68,10 @@ export function brev({ amne, forhandstext, innehall, fot }: Brev): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${FARG.cotton}">
 <tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
-<tr><td style="background:${FARG.green};padding:22px 32px;border-radius:8px 8px 0 0;border-bottom:4px solid ${FARG.gold}">
+<tr><td style="background:${FARG.green};padding:22px 32px;border-radius:8px 8px 0 0">
 <span style="font-family:${RUBRIK};font-size:24px;font-weight:700;letter-spacing:-0.02em;color:${FARG.cotton}">Streetlight</span>
 </td></tr>
+<tr><td style="background:${FARG.gold};height:4px;line-height:4px;font-size:0">&nbsp;</td></tr>
 <tr><td class="innehall" style="background:${FARG.white};padding:32px;font-family:${TEXT};font-size:18px;line-height:1.55;color:${FARG.ink}">
 ${innehall}
 </td></tr>
